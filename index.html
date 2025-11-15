@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just One Answer...</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font family --><style>
+        @import url('https://fonts.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s;
+        }
+        .tease-bg {
+            background: linear-gradient(135deg, #ffe0b2 0%, #ffab91 100%); /* Warm, playful gradient */
+        }
+        /* Custom animation for a little bounce */
+        @keyframes bounce-tease {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-tease {
+            animation: bounce-tease 1s infinite alternate;
+        }
+    </style>
+</head>
+<body class="tease-bg min-h-screen flex items-center justify-center p-4">
+
+    <!-- Proposal Card Container --><div id="proposal-card" class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl max-w-lg w-full text-center transition-all duration-500 relative">
+        
+        <!-- Initial Teasing Content --><div id="initial-content">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-orange-600 mb-6 animate-bounce-tease">
+                Hmm, I wonder what you'll pick... 🤔
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-700 mb-10 leading-relaxed">
+                I've been thinking about something wonderful, and it involves you. Are you ready for an adventure with me?
+            </p>
+            <p class="text-5xl md:text-7xl font-black text-red-500 mb-12">
+                Will you be my... everything?
+            </p>
+
+            <!-- Buttons Container (relative for 'no' button movement) --><div id="buttons-container" class="relative flex justify-center items-center h-24">
+                <!-- Yes Button --><button id="yes-button" 
+                        onclick="handleYes()" 
+                        class="px-8 py-4 bg-purple-500 text-white font-bold text-xl rounded-full shadow-lg hover:bg-purple-600 transition-transform transform hover:scale-110 active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-300 mr-4 md:mr-10 z-20">
+                    YES! Absolutely! ❤️
+                </button>
+                
+                <!-- No Button (The very, very tricky one!) --><button id="no-button" 
+                        class="absolute px-6 py-3 bg-red-400 text-white font-bold rounded-full shadow-lg transition-all duration-100 ease-out focus:outline-none focus:ring-4 focus:ring-red-300 transform scale-100"
+                        style="top: 50%; left: 70%; transform: translate(-50%, -50%);">
+                    No way! 😜
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Message (Initially hidden) --><div id="success-message" class="hidden">
+            <svg class="w-24 h-24 text-purple-600 mx-auto mb-6 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l2.073 6.368a1 1 0 00.95.691h6.758c.969 0 1.371 1.24.588 1.81l-5.49 3.989a1 1 0 00-.362 1.114l2.074 6.368c.3.921-.755 1.688-1.538 1.114l-5.49-3.989a1 1 0 00-1.176 0l-5.49 3.989c-.783.574-1.838-.193-1.538-1.114l2.074-6.368a1 1 0 00-.362-1.114L2.002 11.8c-.783-.57-.381-1.81.588-1.81h6.758a1 1 0 00.95-.691l2.073-6.368z"></path></svg>
+            <h2 class="text-4xl font-extrabold text-purple-600 mb-4 animate-pulse">
+                I KNEW IT! 🎉 Best decision EVER!
+            </h2>
+            <p class="text-2xl text-gray-700 mb-6">
+                You've officially made my day (and probably my life). Let the adventures begin!
+            </p>
+            <img src="https://placehold.co/400x250/ffab91/000000?text=Our+Adventure+Starts+Now!+%E2%9D%A4%EF%B8%8F" 
+                 alt="Celebration image" 
+                 class="w-full h-auto rounded-xl mx-auto shadow-xl transition-opacity duration-1000 opacity-0"
+                 onload="this.style.opacity=1;"
+                 onerror="this.src='https://placehold.co/400x250/ffab91/000000?text=Our+Adventure+Starts+Now!+%E2%9D%A4%EF%B8%8F'; this.style.opacity=1;">
+            <p class="mt-8 text-lg text-orange-500 font-semibold">
+                This is just the beginning! 😉
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const noButton = document.getElementById('no-button');
+        const buttonsContainer = document.getElementById('buttons-container');
+        const proposalCard = document.getElementById('proposal-card');
+        const initialContent = document.getElementById('initial-content');
+        const successMessage = document.getElementById('success-message');
+
+        let interactionCount = 0; // To make the 'No' button behavior escalate
+
+        /**
+         * Makes the 'No' button react in increasingly annoying ways.
+         */
+        function teaseNoButton() {
+            interactionCount++;
+
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            const buttonWidth = noButton.offsetWidth;
+            const buttonHeight = noButton.offsetHeight;
+
+            // Define the safe area where the button can move without going out of bounds
+            // and without overlapping the 'Yes' button significantly.
+            // We'll primarily keep it to the right half, but let it go wild with some moves.
+            const minX = containerRect.width * 0.5; // Start from approx mid-point
+            const maxX = containerRect.width - buttonWidth;
+            const minY = 0;
+            const maxY = containerRect.height - buttonHeight;
+
+            // Generate new positions
+            const newX = Math.random() * (maxX - minX) + minX;
+            const newY = Math.random() * (maxY - minY) + minY;
+
+            noButton.style.transition = 'all 0.1s ease-out'; // Quick movements
+
+            if (interactionCount === 1) {
+                // First interaction: just move it
+                noButton.style.transform = `translate(${newX - containerRect.width/2}px, ${newY - containerRect.height/2}px)`;
+            } else if (interactionCount === 2) {
+                // Second interaction: move and shrink slightly
+                noButton.style.transform = `translate(${newX - containerRect.width/2}px, ${newY - containerRect.height/2}px) scale(0.8)`;
+                noButton.textContent = "Still no?";
+            } else if (interactionCount === 3) {
+                // Third interaction: move further, shrink more, change color
+                noButton.style.transform = `translate(${newX - containerRect.width/2}px, ${newY - containerRect.height/2}px) scale(0.6) rotate(45deg)`;
+                noButton.style.backgroundColor = '#fca5a5'; // Lighter red
+                noButton.textContent = "Are you sure??";
+            } else if (interactionCount === 4) {
+                // Fourth interaction: almost disappear
+                noButton.style.transform = `translate(${newX - containerRect.width/2}px, ${newY - containerRect.height/2}px) scale(0.4) rotate(90deg) skewX(10deg)`;
+                noButton.style.opacity = '0.5';
+                noButton.textContent = "Just pick yes!";
+            } else {
+                // Subsequent interactions: fully disappear and stay gone (or move extremely far)
+                noButton.style.transform = `translate(${Math.random() * 2000 - 1000}px, ${Math.random() * 2000 - 1000}px) scale(0)`; // Move far off screen and shrink
+                noButton.style.opacity = '0';
+                noButton.style.pointerEvents = 'none'; // Make it truly unclickable
+                noButton.textContent = ""; // Clear text
+            }
+        }
+
+        /**
+         * Handles the success state when the 'Yes' button is clicked.
+         */
+        function handleYes() {
+            initialContent.classList.add('hidden');
+            successMessage.classList.remove('hidden');
+            
+            // Update the card for the success view
+            proposalCard.classList.remove('p-8', 'md:p-12');
+            proposalCard.classList.add('p-10', 'md:p-16');
+            
+            // Change background color of the body to celebrate!
+            document.body.style.backgroundColor = '#c5e1a5'; // Soft green for triumph!
+        }
+
+        // Attach event listeners to the 'No' button
+        noButton.addEventListener('mouseover', teaseNoButton);
+        noButton.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            teaseNoButton();
+        });
+        
+        // Also make it react to clicks, for stubborn users!
+        noButton.addEventListener('click', (e) => {
+            e.preventDefault(); 
+            teaseNoButton();
+        });
+
+    </script>
+
+</body>
+</html>
